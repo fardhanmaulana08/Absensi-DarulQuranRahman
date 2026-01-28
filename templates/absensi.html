@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Absensi - Sistem Absensi{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2><i class="bi bi-clipboard-check"></i> Absensi Santri</h2>
+    </div>
+    <div class="col-md-4">
+        <form method="GET" class="d-flex">
+            <input type="date" name="tanggal" class="form-control me-2" value="{{ tanggal }}">
+            <button type="submit" class="btn btn-primary">Cari</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Quick Absensi - Klik Status untuk Mencatat</h5>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <input type="text" id="searchInput" class="form-control" placeholder="🔍 Cari nama santri...">
+        </div>
+        
+        {% if santri %}
+        <div class="table-responsive">
+            <table class="table table-hover" id="absensiTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>No</th>
+                        <th>NIS</th>
+                        <th>Nama</th>
+                        <th>Kelas</th>
+                        <th class="text-center">Status Absensi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in santri %}
+                    {% set sudah_absen = namespace(status=none, id=none) %}
+                    {% for a in absensi %}
+                        {% if a.santri_id == s.id %}
+                            {% set sudah_absen.status = a.status %}
+                            {% set sudah_absen.id = a.id %}
+                        {% endif %}
+                    {% endfor %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ s.nis }}</td>
+                        <td><strong>{{ s.nama }}</strong></td>
+                        <td>{{ s.kelas }}</td>
+                        <td class="text-center">
+                            <div class="btn-group" role="group">
+                                <form method="POST" action="{{ url_for('absensi_add') }}" style="display:inline;">
+                                    <input type="hidden" name="tanggal" value="{{ tanggal }}">
+                                    <input type="hidden" name="santri_id" value="{{ s.id }}">
+                                    <input type="hidden" name="status" value="Hadir">
+                                    <button type="submit" class="btn btn-sm {% if sudah_absen.status == 'Hadir' %}btn-success{% else %}btn-outline-success{% endif %}" 
+                                            {% if sudah_absen.status and sudah_absen.status != 'Hadir' %}disabled{% endif %}>
+                                        <i class="bi bi-check-circle"></i> Hadir
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('absensi_add') }}" style="display:inline;">
+                                    <input type="hidden" name="tanggal" value="{{ tanggal }}">
+                                    <input type="hidden" name="santri_id" value="{{ s.id }}">
+                                    <input type="hidden" name="status" value="Izin">
+                                    <button type="submit" class="btn btn-sm {% if sudah_absen.status == 'Izin' %}btn-info{% else %}btn-outline-info{% endif %}"
+                                            {% if sudah_absen.status and sudah_absen.status != 'Izin' %}disabled{% endif %}>
+                                        <i class="bi bi-info-circle"></i> Izin
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('absensi_add') }}" style="display:inline;">
+                                    <input type="hidden" name="tanggal" value="{{ tanggal }}">
+                                    <input type="hidden" name="santri_id" value="{{ s.id }}">
+                                    <input type="hidden" name="status" value="Sakit">
+                                    <button type="submit" class="btn btn-sm {% if sudah_absen.status == 'Sakit' %}btn-warning{% else %}btn-outline-warning{% endif %}"
+                                            {% if sudah_absen.status and sudah_absen.status != 'Sakit' %}disabled{% endif %}>
+                                        <i class="bi bi-bandaid"></i> Sakit
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('absensi_add') }}" style="display:inline;">
+                                    <input type="hidden" name="tanggal" value="{{ tanggal }}">
+                                    <input type="hidden" name="santri_id" value="{{ s.id }}">
+                                    <input type="hidden" name="status" value="Alpha">
+                                    <button type="submit" class="btn btn-sm {% if sudah_absen.status == 'Alpha' %}btn-danger{% else %}btn-outline-danger{% endif %}"
+                                            {% if sudah_absen.status and sudah_absen.status != 'Alpha' %}disabled{% endif %}>
+                                        <i class="bi bi-x-circle"></i> Alpha
+                                    </button>
+                                </form>
+                                {% if sudah_absen.status %}
+                                <a href="{{ url_for('absensi_delete', id=sudah_absen.id) }}" 
+                                   class="btn btn-sm btn-outline-secondary"
+                                   onclick="return confirm('Reset absensi {{ s.nama }}?')">
+                                    <i class="bi bi-arrow-clockwise"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i> Belum ada data santri. Silakan tambah data santri terlebih dahulu.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Ringkasan Absensi Hari Ini</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <h3 class="text-success">{{ absensi|selectattr('status', 'equalto', 'Hadir')|list|length }}</h3>
+                        <p class="text-muted">Hadir</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h3 class="text-info">{{ absensi|selectattr('status', 'equalto', 'Izin')|list|length }}</h3>
+                        <p class="text-muted">Izin</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h3 class="text-warning">{{ absensi|selectattr('status', 'equalto', 'Sakit')|list|length }}</h3>
+                        <p class="text-muted">Sakit</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h3 class="text-danger">{{ absensi|selectattr('status', 'equalto', 'Alpha')|list|length }}</h3>
+                        <p class="text-muted">Alpha</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Search functionality
+document.getElementById('searchInput').addEventListener('keyup', function() {
+    var input = this.value.toLowerCase();
+    var table = document.getElementById('absensiTable');
+    var rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+    
+    for (var i = 0; i < rows.length; i++) {
+        var nama = rows[i].getElementsByTagName('td')[2].textContent.toLowerCase();
+        var nis = rows[i].getElementsByTagName('td')[1].textContent.toLowerCase();
+        
+        if (nama.includes(input) || nis.includes(input)) {
+            rows[i].style.display = '';
+        } else {
+            rows[i].style.display = 'none';
+        }
+    }
+});
+</script>
+{% endblock %}

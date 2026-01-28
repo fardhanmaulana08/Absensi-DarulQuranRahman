@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Sistem Absensi{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="mb-0"><i class="bi bi-speedometer2"></i> Dashboard</h2>
+        <p class="text-muted">Ringkasan absensi hari ini: {{ today.strftime('%d %B %Y') }}</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-3">
+        <div class="card stat-card bg-primary text-white">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-people-fill"></i> Total Santri</h6>
+                <h2 class="mb-0">{{ total_santri }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-success text-white">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-check-circle-fill"></i> Hadir</h6>
+                <h2 class="mb-0">{{ stats.get('Hadir', 0) }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-warning text-white">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-info-circle-fill"></i> Izin/Sakit</h6>
+                <h2 class="mb-0">{{ stats.get('Izin', 0) + stats.get('Sakit', 0) }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-danger text-white">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-x-circle-fill"></i> Alpha</h6>
+                <h2 class="mb-0">{{ stats.get('Alpha', 0) }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Aksi Cepat</h5>
+                <div class="d-grid gap-2 d-md-flex">
+                    <a href="{{ url_for('absensi_list') }}" class="btn btn-primary">
+                        <i class="bi bi-clipboard-check"></i> Catat Absensi
+                    </a>
+                    <a href="{{ url_for('santri_add') }}" class="btn btn-success">
+                        <i class="bi bi-person-plus"></i> Tambah Santri
+                    </a>
+                    <a href="{{ url_for('laporan') }}" class="btn btn-info">
+                        <i class="bi bi-file-earmark-text"></i> Lihat Laporan
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

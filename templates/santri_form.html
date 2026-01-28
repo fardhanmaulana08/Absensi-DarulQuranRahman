@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Tambah' if action == 'add' else 'Edit' }} Santri{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2>
+            <i class="bi bi-person-{{ 'plus' if action == 'add' else 'gear' }}"></i> 
+            {{ 'Tambah' if action == 'add' else 'Edit' }} Santri
+        </h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="nama" class="form-label">Nama Lengkap</label>
+                        <input type="text" class="form-control" id="nama" name="nama" 
+                               value="{{ santri.nama if action == 'edit' else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="nis" class="form-label">NIS</label>
+                        <input type="text" class="form-control" id="nis" name="nis" 
+                               value="{{ santri.nis if action == 'edit' else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="kelas" class="form-label">Kelas</label>
+                        <input type="text" class="form-control" id="kelas" name="kelas" 
+                               value="{{ santri.kelas if action == 'edit' else '' }}" placeholder="Contoh: 7A, 8B">
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Simpan
+                        </button>
+                        <a href="{{ url_for('santri_list') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Kembali
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
